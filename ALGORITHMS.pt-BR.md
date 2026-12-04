@@ -1,6 +1,6 @@
 # Guia didático dos algoritmos de ordenação
 
-> [← Voltar para o README](README.md)
+> [← Voltar para o README](README.pt-BR.md) · 🇺🇸 [English version](ALGORITHMS.md)
 
 Este guia explica **como funciona** cada algoritmo do visualizador, **quando usar** cada um
 e **o que observar na tela** enquanto ele roda.
@@ -411,4 +411,4 @@ afundar(raiz):
 3. Mude a geração da lista em `criar_paineis` para uma lista **já ordenada** ou **invertida** e observe quem melhora e quem piora.
 4. Mude o pivô do Quick Sort para o **elemento do meio** e compare de novo com a lista já ordenada.
 
-> [← Voltar para o README](README.md)
+> [← Voltar para o README](README.pt-BR.md) · 🇺🇸 [English version](ALGORITHMS.md)

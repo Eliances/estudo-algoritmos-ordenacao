@@ -13,7 +13,7 @@ O código mostrado é lido DESTE arquivo (com o módulo `inspect`), então se
 você alterar um algoritmo aqui, a tela mostra a sua versão.
 
 Instalação:   pip install pygame
-Execução:     python visualizador_ordenacao.py
+Execução:     python sorting_visualizer.py
 
 Controles:
   ESPAÇO       pausar / continuar

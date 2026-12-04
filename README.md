@@ -1,254 +1,260 @@
-# Estudo de Algoritmos de Ordenação
+# Sorting Algorithms Study
 
-**📖 [Guia didático](#-guia-didático)** (logo abaixo, clique em cada algoritmo para abrir) · [versão em página separada](ALGORITMOS.md)
+🇧🇷 **[Versão em português](README.pt-BR.md)**
 
-Projeto **para estudo e comparação** de algoritmos de ordenação em Python.
-Seis algoritmos ordenam a **mesma lista aleatória ao mesmo tempo**, lado a lado,
-e a velocidade pode ser reduzida para acompanhar cada passo.
+**📖 [Beginner-friendly guide](#-beginner-friendly-guide)** (just below, click each algorithm to expand) · [as a separate page](ALGORITHMS.md)
 
-Embaixo de cada gráfico aparece o **código Python que está rodando**, com a
-linha atual destacada. Assim dá para relacionar o que acontece nas barras com
-o que acontece no código.
+A project **for studying and comparing** sorting algorithms in Python.
+Six algorithms sort the **same random list at the same time**, side by side,
+and you can slow them down to follow every step.
 
-## Algoritmos
+Below each chart you can see the **Python code that is running**, with the
+current line highlighted, so you can connect what happens to the bars with
+what happens in the code.
 
-| Algoritmo | Ideia | Complexidade (média) |
+> The visualizer's on-screen labels and the code's variable names are in Portuguese
+> (e.g. *Passos* = steps, *Comparações* = comparisons, *Trocas/escritas* = swaps/writes,
+> *Pilha* = call stack, *PRONTO!* = done).
+
+## Algorithms
+
+| Algorithm | Idea | Complexity (average) |
 |---|---|---|
-| **Bubble Sort** | Compara vizinhos e troca; o maior "borbulha" para o final | O(n²) |
-| **Insertion Sort** | Pega o próximo elemento e o empurra para a esquerda até o lugar certo | O(n²) |
-| **Selection Sort** | Procura o menor do resto e o coloca na próxima posição | O(n²) |
-| **Merge Sort** | Divide ao meio até sobrar 1 elemento e depois intercala as metades | O(n log n) |
-| **Quick Sort** | Escolhe um pivô: menores à esquerda, maiores à direita, e repete | O(n log n) |
-| **Heap Sort** | Monta um heap (maior no topo) e tira o topo repetidamente | O(n log n) |
+| **Bubble Sort** | Compares neighbours and swaps them; the largest "bubbles up" to the end | O(n²) |
+| **Insertion Sort** | Takes the next element and pushes it left until it reaches its place | O(n²) |
+| **Selection Sort** | Finds the smallest of the rest and puts it in the next position | O(n²) |
+| **Merge Sort** | Splits in half until single elements remain, then merges the halves | O(n log n) |
+| **Quick Sort** | Picks a pivot: smaller to the left, bigger to the right, and repeats | O(n log n) |
+| **Heap Sort** | Builds a heap (largest on top) and removes the top repeatedly | O(n log n) |
 
-## Como rodar
+## How to run
 
 ```bash
 pip install -r requirements.txt
-python visualizador_ordenacao.py
+python sorting_visualizer.py
 ```
 
-O programa abre **pausado**. Aperte **ESPAÇO** para todos começarem juntos.
+The program starts **paused**. Press **SPACE** to start all of them together.
 
-## Controles
+## Controls
 
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| ESPAÇO | pausar / continuar |
-| ↑ / ↓ | mais rápido / mais devagar |
-| → (pausado) | avançar um passo de cada vez |
-| F | alternar entre barras e círculos |
-| R | nova lista aleatória |
-| + / - | mais / menos elementos |
-| ESC | sair |
+| SPACE | pause / resume |
+| ↑ / ↓ | faster / slower |
+| → (while paused) | advance one step at a time |
+| F | toggle between bars and circles |
+| R | new random list |
+| + / - | more / fewer elements |
+| ESC | quit |
 
-## Como ler a tela
+## Reading the screen
 
-- 🟡 **Amarelo:** elementos sendo comparados
-- 🔴 **Vermelho:** elemento sendo trocado ou escrito
-- 🟢 **Verde:** elemento já na posição final
-- **Faixa clara atrás das barras:** o pedaço da lista em que o algoritmo está trabalhando
-- **Linha amarela no código (`>`):** a linha que vai ser executada agora
-- **Linhas azuis no código:** chamadas que estão esperando outra terminar (pilha de chamadas / recursão)
-- **Contadores:** passos, comparações, trocas/escritas e tamanho da pilha de chamadas
+- 🟡 **Yellow:** elements being compared
+- 🔴 **Red:** element being swapped or written
+- 🟢 **Green:** element already in its final position
+- **Light band behind the bars:** the part of the list the algorithm is working on
+- **Yellow line in the code (`>`):** the line about to run
+- **Blue lines in the code:** calls waiting for another one to finish (call stack / recursion)
+- **Counters:** steps, comparisons, swaps/writes and call stack depth
 
-Cada **passo** é uma operação (uma comparação, uma troca/escrita ou uma divisão),
-e todos os algoritmos andam no mesmo ritmo. Quem termina primeiro fez menos trabalho.
+Each **step** is one operation (a comparison, a swap/write or a split), and all
+algorithms move at the same pace. Whoever finishes first did the least work.
 
-## Como funciona por dentro
+## How it works under the hood
 
-- **Cada algoritmo é um gerador:** em vez de ordenar tudo de uma vez, ele faz uma
-  operação e usa `yield` para devolver o controle à tela, que desenha o estado atual.
-- **O código mostrado é o código real:** ele é lido do próprio arquivo com o módulo
-  `inspect`, e a linha destacada vem de onde o gerador está pausado
-  (`gi_frame.f_lineno`). Se você alterar um algoritmo, a tela mostra a sua versão.
-- As linhas `estado[...]` (contadores) e `yield {...}` (o que pintar nas barras) só
-  servem para a visualização e ficam escondidas na tela.
+- **Each algorithm is a generator:** instead of sorting everything at once, it performs
+  one operation and uses `yield` to hand control back to the screen, which draws the current state.
+- **The code on screen is the real code:** it is read from the file itself with the
+  `inspect` module, and the highlighted line comes from where the generator is paused
+  (`gi_frame.f_lineno`). If you change an algorithm, the screen shows your version.
+- The `estado[...]` lines (counters) and `yield {...}` lines (what to paint on the bars)
+  exist only for the visualization and are hidden on screen.
 
-## Ideias para treinar
+## Practice ideas
 
-- Implementar outro algoritmo no mesmo formato (Shell Sort, Counting Sort, Cocktail Sort…)
-  e adicioná-lo à lista `ALGORITMOS`.
-- Testar com listas já ordenadas ou invertidas e ver como cada algoritmo reage.
-- Trocar a escolha do pivô do Quick Sort e comparar.
+- Implement another algorithm in the same style (Shell Sort, Counting Sort, Cocktail Sort…)
+  and add it to the `ALGORITMOS` list.
+- Try already sorted or reversed lists and see how each algorithm reacts.
+- Change Quick Sort's pivot choice and compare.
 
 ---
 
-## 📖 Guia didático
+## 📖 Beginner-friendly guide
 
-Clique em cada item para abrir a explicação: como funciona, passo a passo com a lista `[5, 2, 4, 1, 3]`, o que observar no visualizador e quando usar.
+Click each item to expand it: how it works, a step-by-step run on the list `[5, 2, 4, 1, 3]`, what to watch in the visualizer and when to use it.
 
 <details>
-<summary><b>Antes de começar: alguns termos</b> — conceitos básicos (O(n²), estável, recursão…)</summary>
+<summary><b>Before we start: a few terms</b> — basic concepts (O(n²), stability, recursion…)</summary>
 
-- **Complexidade O(...)**: uma forma de dizer como o trabalho cresce quando a lista cresce.
-  - **O(n²)**: dobrar o tamanho da lista ≈ **4×** mais trabalho. Com 1.000 itens, ~1.000.000 de operações.
-  - **O(n log n)**: dobrar o tamanho ≈ um pouco mais que **2×** o trabalho. Com 1.000 itens, ~10.000 operações.
-- **Melhor caso / pior caso**: alguns algoritmos são rápidos se a lista já está quase ordenada, e lentos em outras situações.
-- **Estável**: se dois elementos são iguais, eles continuam na mesma ordem relativa em que estavam.
-  Importa quando você ordena coisas com mais de um campo (ex.: ordenar alunos por nota, mantendo a ordem alfabética de quem empatou).
-- **In-place (no lugar)**: ordena usando a própria lista, sem precisar de uma cópia do mesmo tamanho.
-- **Recursão**: uma função que chama a si mesma para resolver um pedaço menor do problema.
-  No visualizador, isso aparece no contador **Pilha** e nas **linhas azuis** do código.
+- **Complexity O(...)**: a way of describing how the amount of work grows as the list grows.
+  - **O(n²)**: doubling the list size ≈ **4×** the work. With 1,000 items, ~1,000,000 operations.
+  - **O(n log n)**: doubling the list size ≈ a bit more than **2×** the work. With 1,000 items, ~10,000 operations.
+- **Best case / worst case**: some algorithms are fast when the list is already almost sorted, and slow in other situations.
+- **Stable**: if two elements are equal, they keep the relative order they had before sorting.
+  This matters when you sort records with more than one field (e.g. sorting students by grade while keeping alphabetical order among those who tied).
+- **In-place**: sorts inside the list itself, without needing a copy of the same size.
+- **Recursion**: a function that calls itself to solve a smaller piece of the problem.
+  In the visualizer, this shows up in the **stack counter** and in the **blue lines** of the code panel.
 
 </details>
 
 <details>
-<summary><b>1. Bubble Sort</b> — troca vizinhos até não haver mais trocas</summary>
+<summary><b>1. Bubble Sort</b> — swaps neighbours until there is nothing left to swap</summary>
 
-### A ideia
-Andar pela lista comparando **vizinhos** e trocar os dois se estiverem fora de ordem.
-A cada volta completa, o **maior elemento "borbulha"** até o final, como uma bolha subindo na água.
+### The idea
+Walk through the list comparing **neighbours** and swap them if they are out of order.
+After each full pass, the **largest element "bubbles up"** to the end, like a bubble rising in water.
 
-**Analogia:** uma fila de pessoas por altura em que cada um só pode olhar para o vizinho do lado e trocar de lugar com ele.
+**Analogy:** a line of people ordered by height where each person can only look at the one next to them and swap places with them.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
+### Step by step with `[5, 2, 4, 1, 3]`
 
-**Volta 1** (leva o 5 até o fim):
+**Pass 1** (carries the 5 to the end):
 ```
-[5, 2, 4, 1, 3]   5 > 2? sim, troca
-[2, 5, 4, 1, 3]   5 > 4? sim, troca
-[2, 4, 5, 1, 3]   5 > 1? sim, troca
-[2, 4, 1, 5, 3]   5 > 3? sim, troca
-[2, 4, 1, 3, 5]   ✔ o 5 está no lugar certo
+[5, 2, 4, 1, 3]   5 > 2? yes, swap
+[2, 5, 4, 1, 3]   5 > 4? yes, swap
+[2, 4, 5, 1, 3]   5 > 1? yes, swap
+[2, 4, 1, 5, 3]   5 > 3? yes, swap
+[2, 4, 1, 3, 5]   ✔ the 5 is in its final place
 ```
-**Volta 2** (leva o 4 até a penúltima posição):
+**Pass 2** (carries the 4 to the second-to-last position):
 ```
-[2, 4, 1, 3, 5]   2 > 4? não
-[2, 4, 1, 3, 5]   4 > 1? sim, troca
-[2, 1, 4, 3, 5]   4 > 3? sim, troca
-[2, 1, 3, 4, 5]   ✔ o 4 está no lugar certo
+[2, 4, 1, 3, 5]   2 > 4? no
+[2, 4, 1, 3, 5]   4 > 1? yes, swap
+[2, 1, 4, 3, 5]   4 > 3? yes, swap
+[2, 1, 3, 4, 5]   ✔ the 4 is in its final place
 ```
-**Volta 3:**
+**Pass 3:**
 ```
-[2, 1, 3, 4, 5]   2 > 1? sim, troca
-[1, 2, 3, 4, 5]   2 > 3? não
+[2, 1, 3, 4, 5]   2 > 1? yes, swap
+[1, 2, 3, 4, 5]   2 > 3? no
 ```
-**Volta 4:** compara `1` e `2`, **nenhuma troca** → a lista já está ordenada, então para mais cedo.
+**Pass 4:** compares `1` and `2`, **no swaps** → the list is already sorted, so it stops early.
 
-### O código, em português
+### The code, in plain English
 ```
-para cada volta (do fim para o começo):
-    para cada par de vizinhos até o fim da volta:
-        se o da esquerda for maior, troca
-    se não houve nenhuma troca na volta, já está ordenado: para
+for each pass (from the end towards the start):
+    for each pair of neighbours up to the end of the pass:
+        if the left one is bigger, swap them
+    if there were no swaps in this pass, the list is sorted: stop
 ```
 
-### O que observar no visualizador
-- As barras **verdes aparecem da direita para a esquerda**: a cada volta, mais um elemento fica no lugar.
-- O par **amarelo** anda sempre da esquerda para a direita, um passo de cada vez.
-- Costuma ser um dos **últimos a terminar**.
+### What to watch in the visualizer
+- **Green** bars appear **from right to left**: each pass locks one more element in place.
+- The **yellow** pair always moves from left to right, one step at a time.
+- It is usually one of the **last to finish**.
 
-### Quando usar
-- **Para aprender.** É o algoritmo mais fácil de entender.
-- Na prática quase nunca é a melhor opção. Só é razoável para listas minúsculas ou quase ordenadas.
+### When to use it
+- **For learning.** It is the easiest algorithm to understand.
+- In practice it is almost never the best choice. It is only reasonable for tiny or almost-sorted lists.
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n) | O(n²) | O(n²) | O(1) | Sim |
+| O(n) | O(n²) | O(n²) | O(1) | Yes |
 
 </details>
 
 <details>
-<summary><b>2. Insertion Sort</b> — encaixa cada elemento na parte já ordenada</summary>
+<summary><b>2. Insertion Sort</b> — slides each element into the already-sorted part</summary>
 
-### A ideia
-Dividir a lista em duas partes: a da **esquerda já ordenada** e a da direita ainda bagunçada.
-Pegar o próximo elemento da parte bagunçada e **ir empurrando para a esquerda** até encontrar o lugar certo dele.
+### The idea
+Split the list into two parts: the **left part, already sorted**, and the right part, still unsorted.
+Take the next element from the unsorted part and **keep pushing it left** until it reaches its place.
 
-**Analogia:** é exatamente como a maioria das pessoas **organiza cartas de baralho na mão**: pega uma carta nova e encaixa no lugar certo entre as que já estão ordenadas.
+**Analogy:** it is exactly how most people **sort playing cards in their hand**: pick up a new card and slide it into place among the cards that are already in order.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
-A barra `|` separa a parte ordenada (esquerda) da que falta.
+### Step by step with `[5, 2, 4, 1, 3]`
+The `|` separates the sorted part (left) from what is left to do.
 ```
-[5 | 2, 4, 1, 3]    pega o 2: 2 < 5, empurra para a esquerda
-[2, 5 | 4, 1, 3]    pega o 4: 4 < 5, empurra; 4 > 2, para
-[2, 4, 5 | 1, 3]    pega o 1: passa pelo 5, pelo 4 e pelo 2
-[1, 2, 4, 5 | 3]    pega o 3: passa pelo 5 e pelo 4; 3 > 2, para
+[5 | 2, 4, 1, 3]    take the 2: 2 < 5, push it left
+[2, 5 | 4, 1, 3]    take the 4: 4 < 5, push; 4 > 2, stop
+[2, 4, 5 | 1, 3]    take the 1: moves past the 5, the 4 and the 2
+[1, 2, 4, 5 | 3]    take the 3: moves past the 5 and the 4; 3 > 2, stop
 [1, 2, 3, 4, 5]     ✔
 ```
 
-### O código, em português
+### The code, in plain English
 ```
-para cada elemento, a partir do segundo:
-    enquanto ele for menor que o vizinho da esquerda:
-        troca os dois (ele anda uma casa para a esquerda)
+for each element, starting from the second one:
+    while it is smaller than its left neighbour:
+        swap them (it moves one position to the left)
 ```
 
-### O que observar no visualizador
-- A **faixa clara** atrás das barras é a parte já ordenada e **cresce da esquerda para a direita**.
-- Dentro da faixa, as barras formam sempre uma "escadinha" crescente.
-- Teste com uma lista quase ordenada: ele fica **muito** rápido.
+### What to watch in the visualizer
+- The **light band** behind the bars is the sorted part, and it **grows from left to right**.
+- Inside the band, the bars always form an increasing "staircase".
+- Try it with an almost-sorted list: it becomes **very** fast.
 
-### Quando usar
-- **Listas pequenas** (algumas dezenas de itens): costuma ser mais rápido que os algoritmos "espertos", porque é muito simples.
-- **Listas quase ordenadas**: chega perto de O(n).
-- **Dados que chegam aos poucos**: dá para ir inserindo cada novo item no lugar certo.
-- É usado **dentro** de algoritmos profissionais: o `sorted()` do Python usa um algoritmo híbrido
-  (Timsort, e nas versões recentes uma variação dele chamada Powersort) que ordena pedaços pequenos
-  com Insertion Sort e depois junta tudo como o Merge Sort.
+### When to use it
+- **Small lists** (a few dozen items): it is often faster than the "clever" algorithms because it is so simple.
+- **Almost-sorted lists**: it gets close to O(n).
+- **Data that arrives a little at a time**: each new item can be inserted straight into its place.
+- It is used **inside** professional algorithms: Python's `sorted()` uses a hybrid algorithm
+  (Timsort, and in recent versions a variant of it called Powersort) that sorts small chunks
+  with Insertion Sort and then combines them the way Merge Sort does.
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n) | O(n²) | O(n²) | O(1) | Sim |
+| O(n) | O(n²) | O(n²) | O(1) | Yes |
 
 </details>
 
 <details>
-<summary><b>3. Selection Sort</b> — escolhe o menor do resto, um por vez</summary>
+<summary><b>3. Selection Sort</b> — picks the smallest of the rest, one at a time</summary>
 
-### A ideia
-Procurar o **menor elemento** da lista inteira e colocá-lo na primeira posição.
-Depois procurar o menor do que sobrou e colocá-lo na segunda posição. E assim por diante.
+### The idea
+Find the **smallest element** in the whole list and put it in the first position.
+Then find the smallest of what is left and put it in the second position. And so on.
 
-**Analogia:** escolher times na educação física: você olha todo mundo que sobrou, escolhe o "melhor" e coloca na fila. Repete.
+**Analogy:** picking teams in gym class: you look at everyone who is left, pick the "best" one and add them to the line. Repeat.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
+### Step by step with `[5, 2, 4, 1, 3]`
 ```
-[5, 2, 4, 1, 3]   menor de tudo = 1, troca com a posição 0
-[1, 2, 4, 5, 3]   menor do resto [2, 4, 5, 3] = 2, já está no lugar
-[1, 2, 4, 5, 3]   menor do resto [4, 5, 3] = 3, troca com a posição 2
-[1, 2, 3, 5, 4]   menor do resto [5, 4] = 4, troca com a posição 3
+[5, 2, 4, 1, 3]   smallest of all = 1, swap it into position 0
+[1, 2, 4, 5, 3]   smallest of the rest [2, 4, 5, 3] = 2, already in place
+[1, 2, 4, 5, 3]   smallest of the rest [4, 5, 3] = 3, swap it into position 2
+[1, 2, 3, 5, 4]   smallest of the rest [5, 4] = 4, swap it into position 3
 [1, 2, 3, 4, 5]   ✔
 ```
 
-### O código, em português
+### The code, in plain English
 ```
-para cada posição i:
-    procura o menor elemento de i até o fim
-    troca o menor com a posição i
+for each position i:
+    find the smallest element from i to the end
+    swap that smallest element into position i
 ```
 
-### O que observar no visualizador
-- As barras **verdes aparecem da esquerda para a direita**, uma por vez.
-- Faz **muitas comparações** (o contador sobe rápido), mas **pouquíssimas trocas** (no máximo n − 1).
-  Compare o contador de trocas dele com o do Bubble Sort.
-- Ele **não fica mais rápido** com lista quase ordenada: sempre olha tudo.
+### What to watch in the visualizer
+- **Green** bars appear **from left to right**, one at a time.
+- It makes **lots of comparisons** (the counter climbs fast) but **very few swaps** (at most n − 1).
+  Compare its swap counter with Bubble Sort's.
+- It does **not** get faster on an almost-sorted list: it always looks at everything.
 
-### Quando usar
-- Quando **escrever/trocar é caro** e comparar é barato (ex.: memórias que se desgastam a cada escrita).
-- Para aprender. Na prática, o Insertion Sort costuma ser melhor entre os simples.
+### When to use it
+- When **writing/swapping is expensive** and comparing is cheap (e.g. memory that wears out with every write).
+- For learning. In practice, Insertion Sort is usually the better of the simple algorithms.
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n²) | O(n²) | O(n²) | O(1) | Não |
+| O(n²) | O(n²) | O(n²) | O(1) | No |
 
 </details>
 
 <details>
-<summary><b>4. Merge Sort</b> — divide ao meio e intercala</summary>
+<summary><b>4. Merge Sort</b> — splits in half and merges</summary>
 
-### A ideia
-**Dividir para conquistar.**
-1. **Dividir** a lista ao meio, e cada metade ao meio de novo, até sobrarem listas de **1 elemento** (uma lista de 1 elemento já está ordenada!).
-2. **Intercalar** (merge) as listas pequenas, sempre juntando duas listas ordenadas em uma lista ordenada maior.
+### The idea
+**Divide and conquer.**
+1. **Divide** the list in half, and each half in half again, until you have lists of **1 element** (a list with 1 element is already sorted!).
+2. **Merge** the small lists, always combining two sorted lists into one bigger sorted list.
 
-O truque é que **juntar duas listas já ordenadas é fácil**: basta comparar o primeiro de cada uma e pegar o menor.
+The trick is that **merging two lists that are already sorted is easy**: compare the first item of each and take the smaller one.
 
-**Analogia:** dois montes de provas, cada um já em ordem alfabética. Para juntar, você olha a prova de cima de cada monte e pega sempre a que vem antes.
+**Analogy:** two piles of exams, each already in alphabetical order. To combine them, you look at the top exam of each pile and always take the one that comes first.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
-**Dividindo:**
+### Step by step with `[5, 2, 4, 1, 3]`
+**Dividing:**
 ```
               [5, 2, 4, 1, 3]
              /               \
@@ -258,219 +264,219 @@ O truque é que **juntar duas listas já ordenadas é fácil**: basta comparar o
                                    /    \
                                  [1]    [3]
 ```
-**Intercalando (de baixo para cima, primeiro o lado esquerdo, como no código):**
+**Merging (bottom up, left side first, just like the code):**
 ```
 [5] + [2]            → [2, 5]
 [1] + [3]            → [1, 3]
 [4] + [1, 3]         → [1, 3, 4]
 [2, 5] + [1, 3, 4]   → [1, 2, 3, 4, 5]  ✔
 ```
-Detalhe do último merge:
+The last merge in detail:
 ```
-esquerda [2, 5]   direita [1, 3, 4]   resultado
- 2 vs 1 → pega 1                      [1]
- 2 vs 3 → pega 2                      [1, 2]
- 5 vs 3 → pega 3                      [1, 2, 3]
- 5 vs 4 → pega 4                      [1, 2, 3, 4]
- sobrou o 5 → copia                   [1, 2, 3, 4, 5]
-```
-
-### O código, em português
-```
-merge_sort(pedaço):
-    se o pedaço tem 0 ou 1 elemento: já está ordenado, volta
-    ordena a metade da esquerda   (chamada recursiva)
-    ordena a metade da direita    (chamada recursiva)
-    intercala as duas metades
+left [2, 5]   right [1, 3, 4]   result
+ 2 vs 1 → take 1                [1]
+ 2 vs 3 → take 2                [1, 2]
+ 5 vs 3 → take 3                [1, 2, 3]
+ 5 vs 4 → take 4                [1, 2, 3, 4]
+ the 5 is left over → copy it   [1, 2, 3, 4, 5]
 ```
 
-### O que observar no visualizador
-- A **faixa clara** mostra o pedaço que está sendo trabalhado; ela fica **pequena** no começo e vai **crescendo**.
-- Aparecem pequenas "escadinhas" ordenadas que vão se juntando em escadinhas maiores.
-- O contador **Pilha** sobe e desce, e as **linhas azuis** no código mostram as chamadas de `merge_sort` esperando.
-- Durante o merge você pode ver **duas barras iguais** por um instante: é só um valor sendo copiado.
+### The code, in plain English
+```
+merge_sort(piece):
+    if the piece has 0 or 1 elements: it is already sorted, return
+    sort the left half    (recursive call)
+    sort the right half   (recursive call)
+    merge the two halves
+```
 
-### Quando usar
-- Quando você precisa de **desempenho garantido**: é sempre O(n log n), nunca degrada.
-- Quando precisa de **estabilidade** (manter a ordem de elementos iguais).
-- Para **listas encadeadas** e para **dados que não cabem na memória** (ordenação externa: ordena pedaços, salva em disco, depois intercala).
-- Desvantagem: precisa de **memória extra** do tamanho da lista para fazer as cópias.
+### What to watch in the visualizer
+- The **light band** shows the piece being worked on; it starts **small** and keeps **growing**.
+- Small sorted "staircases" appear and get merged into bigger staircases.
+- The **stack counter** goes up and down, and the **blue lines** in the code show the `merge_sort` calls that are waiting.
+- During a merge you may briefly see **two identical bars**: a value is just being copied.
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+### When to use it
+- When you need **guaranteed performance**: it is always O(n log n) and never degrades.
+- When you need **stability** (equal elements keep their order).
+- For **linked lists** and for **data that does not fit in memory** (external sorting: sort chunks, save them to disk, then merge them).
+- Downside: it needs **extra memory** the size of the list to make the copies.
+
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n log n) | O(n log n) | O(n log n) | O(n) | Sim |
+| O(n log n) | O(n log n) | O(n log n) | O(n) | Yes |
 
 </details>
 
 <details>
-<summary><b>5. Quick Sort</b> — separa menores e maiores que um pivô</summary>
+<summary><b>5. Quick Sort</b> — separates smaller and bigger than a pivot</summary>
 
-### A ideia
-Também é **dividir para conquistar**, mas de outro jeito:
-1. Escolher um elemento chamado **pivô** (aqui, o último do pedaço).
-2. **Particionar**: colocar todos os **menores que o pivô à esquerda** e os **maiores à direita**.
-   Depois disso, **o pivô já está na posição final**!
-3. Repetir o processo (recursivamente) no lado esquerdo e no lado direito.
+### The idea
+Also **divide and conquer**, but in a different way:
+1. Choose an element called the **pivot** (here, the last element of the piece).
+2. **Partition**: move every element **smaller than the pivot to the left** and the bigger ones to the right.
+   After that, **the pivot is already in its final position**!
+3. Repeat the process (recursively) on the left side and on the right side.
 
-**Analogia:** separar uma pilha de provas usando "M" como referência: tudo antes de M num monte, tudo depois em outro. Depois separa cada monte de novo.
+**Analogy:** splitting a pile of exams using "M" as the reference: everything before M goes in one pile, everything after in another. Then split each pile again.
 
-**Diferença para o Merge Sort:** o Merge divide "de qualquer jeito" (ao meio) e tem o trabalho **na hora de juntar**.
-O Quick tem o trabalho **na hora de dividir** (particionar) e depois não precisa juntar nada.
+**Difference from Merge Sort:** Merge Sort splits "blindly" (in half) and does its work **when merging**.
+Quick Sort does its work **when splitting** (partitioning) and then has nothing to merge.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
-**Partição com pivô = 3.** `i` marca onde vai o próximo elemento menor que o pivô.
+### Step by step with `[5, 2, 4, 1, 3]`
+**Partition with pivot = 3.** `i` marks where the next element smaller than the pivot goes.
 ```
-[5, 2, 4, 1, 3]   5 < 3? não
-[5, 2, 4, 1, 3]   2 < 3? sim, troca com a posição i=0 → [2, 5, 4, 1, 3], i=1
-[2, 5, 4, 1, 3]   4 < 3? não
-[2, 5, 4, 1, 3]   1 < 3? sim, troca com a posição i=1 → [2, 1, 4, 5, 3], i=2
-coloca o pivô na posição i=2                         → [2, 1, 3, 5, 4]
-                                                              ✔ 3 no lugar final
+[5, 2, 4, 1, 3]   5 < 3? no
+[5, 2, 4, 1, 3]   2 < 3? yes, swap with position i=0 → [2, 5, 4, 1, 3], i=1
+[2, 5, 4, 1, 3]   4 < 3? no
+[2, 5, 4, 1, 3]   1 < 3? yes, swap with position i=1 → [2, 1, 4, 5, 3], i=2
+put the pivot at position i=2                        → [2, 1, 3, 5, 4]
+                                                             ✔ 3 is in its final place
 ```
-Agora repete nos dois lados:
+Now repeat on both sides:
 ```
-esquerda [2, 1] com pivô 1  → [1, 2]
-direita  [5, 4] com pivô 4  → [4, 5]
-resultado: [1, 2, 3, 4, 5]  ✔
-```
-
-### O código, em português
-```
-quick_sort(pedaço):
-    se o pedaço tem 0 ou 1 elemento: volta
-    p = particionar(pedaço)        (o pivô vai para a posição p)
-    quick_sort(antes de p)
-    quick_sort(depois de p)
+left  [2, 1] with pivot 1  → [1, 2]
+right [5, 4] with pivot 4  → [4, 5]
+result: [1, 2, 3, 4, 5]  ✔
 ```
 
-### O que observar no visualizador
-- As barras **verdes aparecem "espalhadas"**: cada pivô vai direto para a posição final, onde quer que ela esteja.
-- A **faixa clara** mostra o pedaço sendo particionado, e ela vai ficando cada vez menor.
-- Geralmente é um dos **primeiros a terminar**.
-- **Experimente:** com uma lista **já ordenada**, essa versão (pivô = último elemento) cai no **pior caso**, porque o pivô sempre fica numa ponta e a divisão fica desequilibrada.
+### The code, in plain English
+```
+quick_sort(piece):
+    if the piece has 0 or 1 elements: return
+    p = partition(piece)        (the pivot ends up at position p)
+    quick_sort(everything before p)
+    quick_sort(everything after p)
+```
 
-### Quando usar
-- É um dos **mais rápidos na prática** para dados em memória: faz pouca coisa por passo e usa bem a memória cache.
-- É a base de muitas implementações reais, como o `qsort` do C e o `std::sort` do C++
-  (que usa o *Introsort*: Quick Sort que troca para Heap Sort se a recursão ficar funda demais, e Insertion Sort nos pedaços pequenos).
-- Cuidado com o pior caso. Versões profissionais escolhem o pivô de forma mais esperta (aleatório, ou a mediana de três elementos).
-- Não é estável.
+### What to watch in the visualizer
+- **Green** bars appear **scattered around**: each pivot jumps straight to its final position, wherever that is.
+- The **light band** shows the piece being partitioned, and it keeps getting smaller.
+- It is usually one of the **first to finish**.
+- **Try this:** with an **already sorted** list, this version (pivot = last element) hits its **worst case**, because the pivot always lands at one end and the split is lopsided.
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+### When to use it
+- It is one of the **fastest in practice** for in-memory data: it does little work per step and uses the CPU cache well.
+- It is the basis of many real implementations, such as C's `qsort` and C++'s `std::sort`
+  (which uses *Introsort*: Quick Sort that switches to Heap Sort if the recursion gets too deep, and to Insertion Sort for small pieces).
+- Watch out for the worst case. Professional versions pick the pivot more cleverly (at random, or the median of three elements).
+- It is not stable.
+
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n log n) | O(n log n) | O(n²) | O(log n) (pilha) | Não |
+| O(n log n) | O(n log n) | O(n²) | O(log n) (stack) | No |
 
 </details>
 
 <details>
-<summary><b>6. Heap Sort</b> — tira sempre o maior do topo de um heap</summary>
+<summary><b>6. Heap Sort</b> — always removes the largest from the top of a heap</summary>
 
-### A ideia
-Usa uma estrutura chamada **heap** (monte): uma árvore em que **todo "pai" é maior que seus "filhos"**.
-Por isso, **o maior elemento fica sempre no topo** (posição 0).
+### The idea
+It uses a structure called a **heap**: a tree in which **every "parent" is bigger than its "children"**.
+Because of that, **the largest element is always at the top** (position 0).
 
-A árvore é guardada dentro da própria lista, sem ponteiros:
-- os filhos da posição `i` ficam nas posições `2*i + 1` e `2*i + 2`.
+The tree is stored inside the list itself, with no pointers:
+- the children of position `i` are at positions `2*i + 1` and `2*i + 2`.
 
 ```
-lista: [5, 3, 4, 1, 2]
+list: [5, 3, 4, 1, 2]
 
-árvore:        5          (posição 0)
+tree:          5          (position 0)
              /   \
-            3     4       (posições 1 e 2)
+            3     4       (positions 1 and 2)
            / \
-          1   2           (posições 3 e 4)
+          1   2           (positions 3 and 4)
 ```
 
-O algoritmo tem duas fases:
-1. **Montar o heap** a partir da lista bagunçada.
-2. Repetir: **trocar o topo (o maior) com o último** elemento do heap, **diminuir o heap** em 1
-   e **"afundar"** o novo topo até ele voltar para o lugar certo na árvore.
+The algorithm has two phases:
+1. **Build the heap** from the unsorted list.
+2. Repeat: **swap the top (the largest) with the last element** of the heap, **shrink the heap** by 1
+   and **"sift down"** the new top until it is back in the right place in the tree.
 
-**"Afundar"** = comparar com os filhos; se algum filho for maior, trocar com o maior filho e continuar descendo.
+**"Sift down"** = compare with the children; if a child is bigger, swap with the biggest child and keep going down.
 
-**Analogia:** um campeonato de "rei da montanha": o mais forte fica no topo. Você tira o campeão, coloca alguém qualquer no topo, e ele vai perdendo disputas e descendo até o lugar dele. O novo mais forte sobe.
+**Analogy:** a "king of the hill" contest: the strongest stays on top. You remove the champion, put anyone at the top, and that person keeps losing matches and moving down until they reach their level. The new strongest rises to the top.
 
-### Passo a passo com `[5, 2, 4, 1, 3]`
-**Fase 1 — montar o heap:**
+### Step by step with `[5, 2, 4, 1, 3]`
+**Phase 1 — build the heap:**
 ```
-[5, 2, 4, 1, 3]   afunda o 2 (posição 1): filhos 1 e 3, o 3 é maior, troca
-[5, 3, 4, 1, 2]   afunda o 5 (posição 0): filhos 3 e 4, o 5 já é maior
-heap pronto: [5, 3, 4, 1, 2]
+[5, 2, 4, 1, 3]   sift down the 2 (position 1): children 1 and 3, 3 is bigger, swap
+[5, 3, 4, 1, 2]   sift down the 5 (position 0): children 3 and 4, 5 is already bigger
+heap ready: [5, 3, 4, 1, 2]
 ```
-**Fase 2 — tirar o maior repetidamente** (a barra `|` separa o heap da parte já ordenada):
+**Phase 2 — repeatedly remove the largest** (the `|` separates the heap from the sorted part):
 ```
-troca topo e último:  [2, 3, 4, 1 | 5]   afunda o 2 → [4, 3, 2, 1 | 5]
-troca topo e último:  [1, 3, 2 | 4, 5]   afunda o 1 → [3, 1, 2 | 4, 5]
-troca topo e último:  [2, 1 | 3, 4, 5]   o 2 já é maior que o filho
-troca topo e último:  [1 | 2, 3, 4, 5]
-resultado: [1, 2, 3, 4, 5]  ✔
-```
-
-### O código, em português
-```
-heap_sort(lista):
-    monta o heap (afunda cada "pai", de baixo para cima)
-    para fim de n-1 até 1:
-        troca o topo (maior) com a posição fim
-        afunda o novo topo, considerando só o heap até fim
-
-afundar(raiz):
-    enquanto algum filho for maior que a raiz:
-        troca a raiz com o maior filho e desce para lá
+swap top and last:  [2, 3, 4, 1 | 5]   sift down the 2 → [4, 3, 2, 1 | 5]
+swap top and last:  [1, 3, 2 | 4, 5]   sift down the 1 → [3, 1, 2 | 4, 5]
+swap top and last:  [2, 1 | 3, 4, 5]   the 2 is already bigger than its child
+swap top and last:  [1 | 2, 3, 4, 5]
+result: [1, 2, 3, 4, 5]  ✔
 ```
 
-### O que observar no visualizador
-- Na primeira fase as barras parecem "quase bagunçadas", mas as grandes vão para a esquerda (o topo da árvore).
-- Na segunda fase, as barras **verdes aparecem da direita para a esquerda** e a **faixa clara** (o heap) **diminui**.
-- As comparações pulam de longe (posição `i` com `2i+1`), por isso o par amarelo "salta" pela lista.
+### The code, in plain English
+```
+heap_sort(list):
+    build the heap (sift down each "parent", from the bottom up)
+    for end from n-1 down to 1:
+        swap the top (largest) with position end
+        sift down the new top, considering only the heap up to end
 
-### Quando usar
-- Quando precisa de **O(n log n) garantido sem memória extra** (o Merge Sort precisa de memória, o Quick Sort tem pior caso ruim).
-- A estrutura **heap** sozinha é muito útil: **filas de prioridade** (ex.: o próximo processo a rodar, o algoritmo de Dijkstra) e
-  **pegar os k maiores/menores** de uma lista grande. Em Python: módulo `heapq`.
-- Na prática costuma ser um pouco mais lento que o Quick Sort, e não é estável.
+sift_down(root):
+    while some child is bigger than the root:
+        swap the root with the biggest child and move down there
+```
 
-| Melhor caso | Caso médio | Pior caso | Memória extra | Estável |
+### What to watch in the visualizer
+- In the first phase the bars look "almost random", but the big ones move to the left (the top of the tree).
+- In the second phase, **green** bars appear **from right to left** and the **light band** (the heap) **shrinks**.
+- Comparisons jump far apart (position `i` with `2i+1`), so the yellow pair "hops" across the list.
+
+### When to use it
+- When you need **guaranteed O(n log n) with no extra memory** (Merge Sort needs memory, Quick Sort has a bad worst case).
+- The **heap** structure on its own is very useful: **priority queues** (e.g. the next process to run, Dijkstra's algorithm) and
+  **getting the k largest/smallest** items from a big list. In Python: the `heapq` module.
+- In practice it is usually a bit slower than Quick Sort, and it is not stable.
+
+| Best case | Average case | Worst case | Extra memory | Stable |
 |---|---|---|---|---|
-| O(n log n) | O(n log n) | O(n log n) | O(1) | Não |
+| O(n log n) | O(n log n) | O(n log n) | O(1) | No |
 
 </details>
 
 <details>
-<summary><b>Comparação geral</b> — tabela com todos lado a lado</summary>
+<summary><b>Overall comparison</b> — all of them side by side in one table</summary>
 
-| Algoritmo | Melhor | Médio | Pior | Memória extra | Estável | Em uma frase |
+| Algorithm | Best | Average | Worst | Extra memory | Stable | In one sentence |
 |---|---|---|---|---|---|---|
-| Bubble Sort | O(n) | O(n²) | O(n²) | O(1) | Sim | Troca vizinhos até não haver mais trocas |
-| Insertion Sort | O(n) | O(n²) | O(n²) | O(1) | Sim | Encaixa cada elemento na parte já ordenada |
-| Selection Sort | O(n²) | O(n²) | O(n²) | O(1) | Não | Escolhe o menor do resto, um por vez |
-| Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n) | Sim | Divide ao meio e intercala |
-| Quick Sort | O(n log n) | O(n log n) | O(n²) | O(log n) | Não | Separa menores e maiores que um pivô |
-| Heap Sort | O(n log n) | O(n log n) | O(n log n) | O(1) | Não | Tira sempre o maior do topo de um heap |
+| Bubble Sort | O(n) | O(n²) | O(n²) | O(1) | Yes | Swaps neighbours until there is nothing left to swap |
+| Insertion Sort | O(n) | O(n²) | O(n²) | O(1) | Yes | Slides each element into the already-sorted part |
+| Selection Sort | O(n²) | O(n²) | O(n²) | O(1) | No | Picks the smallest of the rest, one at a time |
+| Merge Sort | O(n log n) | O(n log n) | O(n log n) | O(n) | Yes | Splits in half and merges |
+| Quick Sort | O(n log n) | O(n log n) | O(n²) | O(log n) | No | Separates smaller and bigger than a pivot |
+| Heap Sort | O(n log n) | O(n log n) | O(n log n) | O(1) | No | Always removes the largest from the top of a heap |
 
-**Quanto isso faz diferença?** Para uma lista de 1.000.000 de itens:
-- O(n²) ≈ 1.000.000.000.000 operações (pode levar horas);
-- O(n log n) ≈ 20.000.000 operações (uma fração de segundo).
+**How much does this matter?** For a list of 1,000,000 items:
+- O(n²) ≈ 1,000,000,000,000 operations (could take hours);
+- O(n log n) ≈ 20,000,000 operations (a fraction of a second).
 
 </details>
 
 <details>
-<summary><b>Qual usar?</b> — quando usar cada um + exercícios</summary>
+<summary><b>Which one should I use?</b> — when to use each one + exercises</summary>
 
-- **No dia a dia em Python:** use `sorted(lista)` ou `lista.sort()`. São rápidos, estáveis e muito bem testados.
-  Implementar na mão serve para **aprender**, que é o objetivo deste projeto.
-- **Lista pequena ou quase ordenada:** Insertion Sort.
-- **Precisa de estabilidade ou de desempenho garantido:** Merge Sort.
-- **Mais rápido na média, em memória:** Quick Sort (com uma boa escolha de pivô).
-- **Garantia de O(n log n) sem gastar memória:** Heap Sort.
-- **Trocas muito caras:** Selection Sort.
-- **Para entender a ideia de ordenação:** Bubble Sort.
+- **Day to day in Python:** use `sorted(my_list)` or `my_list.sort()`. They are fast, stable and thoroughly tested.
+  Writing these algorithms by hand is for **learning**, which is the goal of this project.
+- **Small or almost-sorted list:** Insertion Sort.
+- **You need stability or guaranteed performance:** Merge Sort.
+- **Fastest on average, in memory:** Quick Sort (with a good pivot choice).
+- **Guaranteed O(n log n) without using extra memory:** Heap Sort.
+- **Swaps are very expensive:** Selection Sort.
+- **To understand the idea of sorting:** Bubble Sort.
 
-### Exercícios sugeridos com o visualizador
-1. Rode com **10 elementos** e a velocidade bem baixa, usando a **seta →**, e acompanhe cada linha do código.
-2. Aumente para **100 elementos** (tecla `+`) e veja a diferença entre os O(n²) e os O(n log n).
-3. Mude a geração da lista em `criar_paineis` para uma lista **já ordenada** ou **invertida** e observe quem melhora e quem piora.
-4. Mude o pivô do Quick Sort para o **elemento do meio** e compare de novo com a lista já ordenada.
+### Suggested exercises with the visualizer
+1. Run it with **10 elements** at a very low speed, using the **→ key**, and follow each line of code.
+2. Increase to **100 elements** (`+` key) and see the difference between the O(n²) and the O(n log n) algorithms.
+3. Change how the list is generated in `criar_paineis` to an **already sorted** or **reversed** list and watch who gets better and who gets worse.
+4. Change Quick Sort's pivot to the **middle element** and compare again with the already sorted list.
 
 </details>
