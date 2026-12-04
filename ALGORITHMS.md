@@ -408,7 +408,7 @@ sift_down(root):
 ### Suggested exercises with the visualizer
 1. Run it with **10 elements** at a very low speed, using the **→ key**, and follow each line of code.
 2. Increase to **100 elements** (`+` key) and see the difference between the O(n²) and the O(n log n) algorithms.
-3. Change how the list is generated in `criar_paineis` to an **already sorted** or **reversed** list and watch who gets better and who gets worse.
+3. Change how the list is generated in `create_panels` to an **already sorted** or **reversed** list and watch who gets better and who gets worse.
 4. Change Quick Sort's pivot to the **middle element** and compare again with the already sorted list.
 
 > [← Back to the README](README.md) · 🇧🇷 [Versão em português](ALGORITHMS.pt-BR.md)

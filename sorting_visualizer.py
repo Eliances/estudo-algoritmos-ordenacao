@@ -1,29 +1,29 @@
 """
-Visualizador de algoritmos de ordenação: 6 algoritmos lado a lado.
+Sorting algorithm visualizer: 6 algorithms side by side.
 
   Bubble Sort, Merge Sort, Quick Sort, Insertion Sort, Selection Sort, Heap Sort
 
-Todos recebem a MESMA lista aleatória e andam no MESMO ritmo:
-cada "passo" = 1 operação (uma comparação, uma troca/escrita ou uma divisão).
+They all get the SAME random list and move at the SAME pace:
+each "step" = 1 operation (a comparison, a swap/write or a split).
 
-Embaixo de cada gráfico aparece o código Python da função que está rodando,
-com a linha atual destacada em amarelo. As linhas em azul são as chamadas
-"de fora" que ainda estão esperando (a pilha de chamadas / recursão).
-O código mostrado é lido DESTE arquivo (com o módulo `inspect`), então se
-você alterar um algoritmo aqui, a tela mostra a sua versão.
+Below each chart you can see the Python code of the function that is running,
+with the current line highlighted in yellow. Blue lines are the "outer" calls
+that are still waiting (the call stack / recursion).
+The code on screen is read from THIS file (with the `inspect` module), so if
+you change an algorithm here, the screen shows your version.
 
-Instalação:   pip install pygame
-Execução:     python sorting_visualizer.py
+Install:   pip install pygame
+Run:       python sorting_visualizer.py
 
-Controles:
-  ESPAÇO       pausar / continuar
-  ↑ / ↓        mais rápido / mais devagar
-  → (pausado)  avançar um passo de cada vez
-  F            alternar entre barras e círculos (figuras)
-  R            nova lista aleatória (reinicia todos)
-  + / -        mais / menos elementos (reinicia)
-  ESC          sair
-  (a janela pode ser redimensionada)
+Controls:
+  SPACE            pause / resume
+  UP / DOWN        faster / slower
+  RIGHT (paused)   advance one step at a time
+  F                toggle between bars and circles (shapes)
+  R                new random list (restarts all of them)
+  + / -            more / fewer elements (restarts)
+  ESC              quit
+  (the window can be resized)
 """
 
 import inspect
@@ -32,520 +32,526 @@ import random
 import pygame
 
 # ---------------------------------------------------------------------------
-# Configurações
+# Settings
 # ---------------------------------------------------------------------------
 FPS = 60
-QTD_INICIAL = 30
-COLUNAS, LINHAS = 3, 2
+INITIAL_COUNT = 30
+COLUMNS, ROWS = 3, 2
 
-COR_FUNDO = (24, 26, 33)
-COR_CELULA = (30, 33, 42)
-COR_TEXTO = (230, 230, 230)
-COR_TEXTO_FRACO = (150, 155, 170)
-COR_NORMAL = (100, 150, 230)
-COR_COMPARANDO = (240, 200, 60)    # amarelo: elementos sendo comparados
-COR_TROCANDO = (235, 80, 80)       # vermelho: elemento sendo movido/escrito
-COR_ORDENADO = (90, 200, 120)      # verde: já está na posição final
-COR_FAIXA = (42, 48, 66)           # pedaço da lista em que o algoritmo trabalha
-COR_CODIGO_FUNDO = (18, 19, 25)
-COR_LINHA_ATUAL = (110, 90, 20)    # linha executando agora
-COR_LINHA_PILHA = (35, 50, 85)     # chamadas que estão esperando (recursão)
-COR_DEF = (120, 170, 255)
+BG_COLOR = (24, 26, 33)
+CELL_COLOR = (30, 33, 42)
+TEXT_COLOR = (230, 230, 230)
+DIM_TEXT_COLOR = (150, 155, 170)
+NORMAL_COLOR = (100, 150, 230)
+COMPARING_COLOR = (240, 200, 60)   # yellow: elements being compared
+SWAPPING_COLOR = (235, 80, 80)     # red: element being moved/written
+SORTED_COLOR = (90, 200, 120)      # green: already in its final position
+RANGE_COLOR = (42, 48, 66)         # part of the list the algorithm works on
+CODE_BG_COLOR = (18, 19, 25)
+CURRENT_LINE_COLOR = (110, 90, 20) # line running right now
+STACK_LINE_COLOR = (35, 50, 85)    # calls that are waiting (recursion)
+DEF_COLOR = (120, 170, 255)
 
-# Atraso entre passos em milissegundos (↑/↓ percorrem esta lista)
-VELOCIDADES = [1000, 600, 300, 150, 80, 40, 20, 10, 5, 2, 0]
+# Delay between steps in milliseconds (UP/DOWN move through this list)
+SPEEDS = [1000, 600, 300, 150, 80, 40, 20, 10, 5, 2, 0]
 
 
 # ---------------------------------------------------------------------------
-# Algoritmos
+# Algorithms
 #
-# Cada algoritmo é um GERADOR: em vez de ordenar tudo de uma vez, ele faz um
-# pedacinho e usa `yield` para devolver o controle para a tela desenhar.
-# O que ele "yielda" é um dicionário dizendo quais índices destacar.
+# Each algorithm is a GENERATOR: instead of sorting everything at once, it
+# does a little piece of work and uses `yield` to hand control back to the
+# screen so it can draw. What it yields is a dict saying which indices to
+# highlight.
 #
-# Convenção para a tela de código: o `yield {...}` vem logo ANTES da linha
-# que faz a operação, então a linha destacada é a que vai ser executada.
-# As linhas `estado[...]` e `yield {...}` são só "instrumentação" e ficam
-# escondidas na tela; `yield from` aparece como uma chamada normal.
+# Convention for the code panel: the `yield {...}` comes right BEFORE the
+# line that performs the operation, so the highlighted line is the one about
+# to run. The `state[...]` and `yield {...}` lines are just "instrumentation"
+# and are hidden on screen; `yield from` is shown as a normal function call.
 # ---------------------------------------------------------------------------
 
-# --- Bubble Sort: compara vizinhos e troca; o maior "borbulha" pro final ---
-def bubble_sort(lista, estado):
-    n = len(lista)
-    for fim in range(n - 1, 0, -1):
-        houve_troca = False
-        for i in range(fim):
-            estado["comparacoes"] += 1
-            yield {"comparando": (i, i + 1)}
-            if lista[i] > lista[i + 1]:
-                estado["trocas"] += 1
-                yield {"trocando": (i, i + 1)}
-                lista[i], lista[i + 1] = lista[i + 1], lista[i]
-                houve_troca = True
-        estado["ordenados"].add(fim)
-        if not houve_troca:
+# --- Bubble Sort: compares neighbours and swaps; the largest "bubbles up" ---
+def bubble_sort(items, state):
+    n = len(items)
+    for end in range(n - 1, 0, -1):
+        swapped = False
+        for i in range(end):
+            state["comparisons"] += 1
+            yield {"comparing": (i, i + 1)}
+            if items[i] > items[i + 1]:
+                state["swaps"] += 1
+                yield {"swapping": (i, i + 1)}
+                items[i], items[i + 1] = items[i + 1], items[i]
+                swapped = True
+        state["sorted"].add(end)
+        if not swapped:
             break
 
 
-# --- Merge Sort: divide ao meio até sobrar 1, depois intercala as metades ---
-def merge_sort(lista, estado, inicio, fim):
-    if fim - inicio <= 1:
+# --- Merge Sort: split in half until single items remain, then merge ---
+def merge_sort(items, state, start, end):
+    if end - start <= 1:
         return
-    yield {"faixa": (inicio, fim)}
-    meio = (inicio + fim) // 2
-    yield from merge_sort(lista, estado, inicio, meio)
-    yield from merge_sort(lista, estado, meio, fim)
-    yield from intercalar(lista, estado, inicio, meio, fim)
+    yield {"range": (start, end)}
+    middle = (start + end) // 2
+    yield from merge_sort(items, state, start, middle)
+    yield from merge_sort(items, state, middle, end)
+    yield from merge(items, state, start, middle, end)
 
 
-def intercalar(lista, estado, inicio, meio, fim):
-    esquerda, direita = lista[inicio:meio], lista[meio:fim]
+def merge(items, state, start, middle, end):
+    left, right = items[start:middle], items[middle:end]
     i = j = 0
-    k = inicio
-    while i < len(esquerda) and j < len(direita):
-        estado["comparacoes"] += 1
-        yield {"comparando": (inicio + i, meio + j), "faixa": (inicio, fim)}
-        if esquerda[i] <= direita[j]:
-            estado["trocas"] += 1
-            yield {"trocando": (k,), "faixa": (inicio, fim)}
-            lista[k] = esquerda[i]
+    k = start
+    while i < len(left) and j < len(right):
+        state["comparisons"] += 1
+        yield {"comparing": (start + i, middle + j), "range": (start, end)}
+        if left[i] <= right[j]:
+            state["swaps"] += 1
+            yield {"swapping": (k,), "range": (start, end)}
+            items[k] = left[i]
             i += 1
         else:
-            estado["trocas"] += 1
-            yield {"trocando": (k,), "faixa": (inicio, fim)}
-            lista[k] = direita[j]
+            state["swaps"] += 1
+            yield {"swapping": (k,), "range": (start, end)}
+            items[k] = right[j]
             j += 1
         k += 1
-    for valor in esquerda[i:] + direita[j:]:
-        estado["trocas"] += 1
-        yield {"trocando": (k,), "faixa": (inicio, fim)}
-        lista[k] = valor
+    for value in left[i:] + right[j:]:
+        state["swaps"] += 1
+        yield {"swapping": (k,), "range": (start, end)}
+        items[k] = value
         k += 1
 
 
-# --- Quick Sort: escolhe um pivô, menores à esquerda, maiores à direita ---
-def quick_sort(lista, estado, inicio, fim):
-    if inicio >= fim:
-        if inicio == fim:
-            estado["ordenados"].add(inicio)
+# --- Quick Sort: pick a pivot, smaller ones to the left, bigger to the right ---
+def quick_sort(items, state, start, end):
+    if start >= end:
+        if start == end:
+            state["sorted"].add(start)
         return
-    p = yield from particionar(lista, estado, inicio, fim)
-    yield from quick_sort(lista, estado, inicio, p - 1)
-    yield from quick_sort(lista, estado, p + 1, fim)
+    p = yield from partition(items, state, start, end)
+    yield from quick_sort(items, state, start, p - 1)
+    yield from quick_sort(items, state, p + 1, end)
 
 
-def particionar(lista, estado, inicio, fim):
-    pivo = lista[fim]
-    i = inicio
-    for j in range(inicio, fim):
-        estado["comparacoes"] += 1
-        yield {"comparando": (j, fim), "faixa": (inicio, fim + 1)}
-        if lista[j] < pivo:
-            estado["trocas"] += 1
-            yield {"trocando": (i, j), "faixa": (inicio, fim + 1)}
-            lista[i], lista[j] = lista[j], lista[i]
+def partition(items, state, start, end):
+    pivot = items[end]
+    i = start
+    for j in range(start, end):
+        state["comparisons"] += 1
+        yield {"comparing": (j, end), "range": (start, end + 1)}
+        if items[j] < pivot:
+            state["swaps"] += 1
+            yield {"swapping": (i, j), "range": (start, end + 1)}
+            items[i], items[j] = items[j], items[i]
             i += 1
-    estado["trocas"] += 1
-    yield {"trocando": (i, fim), "faixa": (inicio, fim + 1)}
-    lista[i], lista[fim] = lista[fim], lista[i]
-    estado["ordenados"].add(i)
+    state["swaps"] += 1
+    yield {"swapping": (i, end), "range": (start, end + 1)}
+    items[i], items[end] = items[end], items[i]
+    state["sorted"].add(i)
     return i
 
 
-# --- Insertion Sort: pega o próximo e vai "empurrando" pra esquerda ---
-def insertion_sort(lista, estado):
-    for i in range(1, len(lista)):
+# --- Insertion Sort: take the next item and keep pushing it to the left ---
+def insertion_sort(items, state):
+    for i in range(1, len(items)):
         j = i
         while j > 0:
-            estado["comparacoes"] += 1
-            yield {"comparando": (j - 1, j), "faixa": (0, i + 1)}
-            if lista[j - 1] <= lista[j]:
+            state["comparisons"] += 1
+            yield {"comparing": (j - 1, j), "range": (0, i + 1)}
+            if items[j - 1] <= items[j]:
                 break
-            estado["trocas"] += 1
-            yield {"trocando": (j - 1, j), "faixa": (0, i + 1)}
-            lista[j - 1], lista[j] = lista[j], lista[j - 1]
+            state["swaps"] += 1
+            yield {"swapping": (j - 1, j), "range": (0, i + 1)}
+            items[j - 1], items[j] = items[j], items[j - 1]
             j -= 1
 
 
-# --- Selection Sort: acha o menor do resto e coloca na próxima posição ---
-def selection_sort(lista, estado):
-    n = len(lista)
+# --- Selection Sort: find the smallest of the rest, put it in the next slot ---
+def selection_sort(items, state):
+    n = len(items)
     for i in range(n - 1):
-        menor = i
+        smallest = i
         for j in range(i + 1, n):
-            estado["comparacoes"] += 1
-            yield {"comparando": (menor, j)}
-            if lista[j] < lista[menor]:
-                menor = j
-        if menor != i:
-            estado["trocas"] += 1
-            yield {"trocando": (i, menor)}
-            lista[i], lista[menor] = lista[menor], lista[i]
-        estado["ordenados"].add(i)
+            state["comparisons"] += 1
+            yield {"comparing": (smallest, j)}
+            if items[j] < items[smallest]:
+                smallest = j
+        if smallest != i:
+            state["swaps"] += 1
+            yield {"swapping": (i, smallest)}
+            items[i], items[smallest] = items[smallest], items[i]
+        state["sorted"].add(i)
 
 
-# --- Heap Sort: monta um "heap" (maior no topo) e tira o topo repetidamente ---
-def heap_sort(lista, estado):
-    n = len(lista)
+# --- Heap Sort: build a heap (largest on top) and keep removing the top ---
+def heap_sort(items, state):
+    n = len(items)
     for i in range(n // 2 - 1, -1, -1):
-        yield from afundar(lista, estado, i, n)
-    for fim in range(n - 1, 0, -1):
-        estado["trocas"] += 1
-        yield {"trocando": (0, fim)}
-        lista[0], lista[fim] = lista[fim], lista[0]
-        estado["ordenados"].add(fim)
-        yield from afundar(lista, estado, 0, fim)
+        yield from sift_down(items, state, i, n)
+    for end in range(n - 1, 0, -1):
+        state["swaps"] += 1
+        yield {"swapping": (0, end)}
+        items[0], items[end] = items[end], items[0]
+        state["sorted"].add(end)
+        yield from sift_down(items, state, 0, end)
 
 
-def afundar(lista, estado, raiz, tamanho):
+def sift_down(items, state, root, size):
     while True:
-        maior = raiz
-        esq, dir_ = 2 * raiz + 1, 2 * raiz + 2
-        if esq < tamanho:
-            estado["comparacoes"] += 1
-            yield {"comparando": (esq, maior), "faixa": (0, tamanho)}
-            if lista[esq] > lista[maior]:
-                maior = esq
-        if dir_ < tamanho:
-            estado["comparacoes"] += 1
-            yield {"comparando": (dir_, maior), "faixa": (0, tamanho)}
-            if lista[dir_] > lista[maior]:
-                maior = dir_
-        if maior == raiz:
+        largest = root
+        left, right = 2 * root + 1, 2 * root + 2
+        if left < size:
+            state["comparisons"] += 1
+            yield {"comparing": (left, largest), "range": (0, size)}
+            if items[left] > items[largest]:
+                largest = left
+        if right < size:
+            state["comparisons"] += 1
+            yield {"comparing": (right, largest), "range": (0, size)}
+            if items[right] > items[largest]:
+                largest = right
+        if largest == root:
             return
-        estado["trocas"] += 1
-        yield {"trocando": (raiz, maior), "faixa": (0, tamanho)}
-        lista[raiz], lista[maior] = lista[maior], lista[raiz]
-        raiz = maior
+        state["swaps"] += 1
+        yield {"swapping": (root, largest), "range": (0, size)}
+        items[root], items[largest] = items[largest], items[root]
+        root = largest
 
 
-# Nome na tela, como iniciar o gerador, e quais funções mostrar no código
-ALGORITMOS = [
-    ("Bubble Sort", lambda l, e: bubble_sort(l, e), [bubble_sort]),
-    ("Merge Sort", lambda l, e: merge_sort(l, e, 0, len(l)),
-     [merge_sort, intercalar]),
-    ("Quick Sort", lambda l, e: quick_sort(l, e, 0, len(l) - 1),
-     [quick_sort, particionar]),
-    ("Insertion Sort", lambda l, e: insertion_sort(l, e), [insertion_sort]),
-    ("Selection Sort", lambda l, e: selection_sort(l, e), [selection_sort]),
-    ("Heap Sort", lambda l, e: heap_sort(l, e), [heap_sort, afundar]),
+# Name on screen, how to start the generator, and which functions to show
+ALGORITHMS = [
+    ("Bubble Sort", lambda l, s: bubble_sort(l, s), [bubble_sort]),
+    ("Merge Sort", lambda l, s: merge_sort(l, s, 0, len(l)),
+     [merge_sort, merge]),
+    ("Quick Sort", lambda l, s: quick_sort(l, s, 0, len(l) - 1),
+     [quick_sort, partition]),
+    ("Insertion Sort", lambda l, s: insertion_sort(l, s), [insertion_sort]),
+    ("Selection Sort", lambda l, s: selection_sort(l, s), [selection_sort]),
+    ("Heap Sort", lambda l, s: heap_sort(l, s), [heap_sort, sift_down]),
 ]
 
 
 # ---------------------------------------------------------------------------
-# Código-fonte mostrado na tela
+# Source code shown on screen
 # ---------------------------------------------------------------------------
-def eh_instrumentacao(texto):
-    s = texto.strip()
-    return (not s or s.startswith("#") or s.startswith("estado[")
+def is_instrumentation(text):
+    s = text.strip()
+    return (not s or s.startswith("#") or s.startswith("state[")
             or s.startswith("yield {"))
 
 
-class CodigoFonte:
-    """Lê o código real das funções e cria um mapa
-    (função, número da linha no arquivo) -> linha mostrada na tela."""
+class SourceCode:
+    """Reads the real code of the functions and builds a map
+    (function, line number in the file) -> line shown on screen."""
 
-    def __init__(self, funcoes):
-        self.linhas = []        # lista de (texto, eh_def)
-        self.mapa = {}
-        for funcao in funcoes:
-            if self.linhas:
-                self.linhas.append(("", False))
-            fontes, primeira = inspect.getsourcelines(funcao)
-            codigo = funcao.__code__
-            pendentes = []
-            ultima_visivel = None
-            for k, texto in enumerate(fontes):
-                numero = primeira + k
-                if eh_instrumentacao(texto):
-                    # linha escondida: aponta para a próxima linha visível
-                    pendentes.append(numero)
+    def __init__(self, functions):
+        self.lines = []         # list of (text, is_def)
+        self.line_map = {}
+        for function in functions:
+            if self.lines:
+                self.lines.append(("", False))
+            source, first = inspect.getsourcelines(function)
+            code = function.__code__
+            pending = []
+            last_visible = None
+            for k, text in enumerate(source):
+                number = first + k
+                if is_instrumentation(text):
+                    # hidden line: points to the next visible line
+                    pending.append(number)
                     continue
-                texto = (texto.rstrip().replace("yield from ", "")
-                         .replace(", estado", ""))
-                idx = len(self.linhas)
-                self.linhas.append((texto, texto.startswith("def ")))
-                for n in pendentes + [numero]:
-                    self.mapa[(codigo, n)] = idx
-                pendentes = []
-                ultima_visivel = idx
-            for n in pendentes:
-                self.mapa[(codigo, n)] = ultima_visivel
+                text = (text.rstrip().replace("yield from ", "")
+                        .replace(", state", ""))
+                idx = len(self.lines)
+                self.lines.append((text, text.startswith("def ")))
+                for n in pending + [number]:
+                    self.line_map[(code, n)] = idx
+                pending = []
+                last_visible = idx
+            for n in pending:
+                self.line_map[(code, n)] = last_visible
 
 
 # ---------------------------------------------------------------------------
-# Um "painel" = um algoritmo rodando sobre sua própria cópia da lista
+# A "panel" = one algorithm running on its own copy of the list
 # ---------------------------------------------------------------------------
-class Painel:
-    def __init__(self, nome, iniciar, funcoes, valores):
-        self.nome = nome
-        self.lista = list(valores)          # cópia própria
-        self.estado = {"comparacoes": 0, "trocas": 0, "ordenados": set()}
-        self.gerador = iniciar(self.lista, self.estado)
-        self.codigo = CodigoFonte(funcoes)
-        self.destaque = {}
-        self.terminou = False
-        self.passos = 0
-        self.colocacao = None
+class Panel:
+    def __init__(self, name, start, functions, values):
+        self.name = name
+        self.items = list(values)           # its own copy
+        self.state = {"comparisons": 0, "swaps": 0, "sorted": set()}
+        self.generator = start(self.items, self.state)
+        self.code = SourceCode(functions)
+        self.highlight = {}
+        self.finished = False
+        self.steps = 0
+        self.place = None
 
-    def passo(self):
-        """Avança o algoritmo uma operação."""
-        if self.terminou:
+    def step(self):
+        """Advances the algorithm by one operation."""
+        if self.finished:
             return
         try:
-            self.destaque = next(self.gerador)
-            self.passos += 1
+            self.highlight = next(self.generator)
+            self.steps += 1
         except StopIteration:
-            self.terminou = True
-            self.destaque = {}
+            self.finished = True
+            self.highlight = {}
 
-    def pilha_de_chamadas(self):
-        """Segue a corrente de `yield from` até a função mais interna e
-        devolve as linhas (na tela) em que cada chamada está parada."""
-        linhas = []
-        g = self.gerador
+    def call_stack(self):
+        """Follows the chain of `yield from` down to the innermost function
+        and returns the (on-screen) line where each call is paused."""
+        lines = []
+        g = self.generator
         while g is not None and g.gi_frame is not None:
             frame = g.gi_frame
-            idx = self.codigo.mapa.get((frame.f_code, frame.f_lineno))
+            idx = self.code.line_map.get((frame.f_code, frame.f_lineno))
             if idx is not None:
-                linhas.append(idx)
+                lines.append(idx)
             g = g.gi_yieldfrom if inspect.isgenerator(g.gi_yieldfrom) else None
-        return linhas
+        return lines
 
-    # ----------------------------------------------------------------- desenho
-    def desenhar(self, tela, r, fontes, modo_figuras, maximo, frac_codigo):
-        fonte_titulo, fonte_info, fonte_codigo = fontes
-        pygame.draw.rect(tela, COR_CELULA, r, border_radius=6)
+    # ----------------------------------------------------------------- drawing
+    def draw(self, screen, r, fonts, shapes_mode, maximum, code_fraction):
+        title_font, info_font, code_font = fonts
+        pygame.draw.rect(screen, CELL_COLOR, r, border_radius=6)
 
-        # Cabeçalho
+        # Header
         x, y = r.x + 10, r.y + 6
-        titulo = self.nome
-        if self.terminou:
-            titulo += f"   PRONTO! {self.colocacao}º lugar"
-        cor_titulo = COR_ORDENADO if self.terminou else COR_TEXTO
-        tela.blit(fonte_titulo.render(titulo, True, cor_titulo), (x, y))
-        y += fonte_titulo.get_linesize()
-        pilha = self.pilha_de_chamadas()
-        info = (f"Passos: {self.passos}   Comparações: "
-                f"{self.estado['comparacoes']}   Trocas/escritas: "
-                f"{self.estado['trocas']}   Pilha: {len(pilha)}")
-        tela.blit(fonte_info.render(info, True, COR_TEXTO_FRACO), (x, y))
-        y += fonte_info.get_linesize() + 4
+        title = self.name
+        if self.finished:
+            title += f"   DONE! {ordinal(self.place)} place"
+        title_color = SORTED_COLOR if self.finished else TEXT_COLOR
+        screen.blit(title_font.render(title, True, title_color), (x, y))
+        y += title_font.get_linesize()
+        stack = self.call_stack()
+        info = (f"Steps: {self.steps}   Comparisons: "
+                f"{self.state['comparisons']}   Swaps/writes: "
+                f"{self.state['swaps']}   Stack: {len(stack)}")
+        screen.blit(info_font.render(info, True, DIM_TEXT_COLOR), (x, y))
+        y += info_font.get_linesize() + 4
 
-        resto = r.bottom - 6 - y
-        altura_codigo = int(resto * frac_codigo)
-        barras = pygame.Rect(r.x + 8, y, r.width - 16,
-                             resto - altura_codigo - 6)
-        codigo = pygame.Rect(r.x + 8, barras.bottom + 6, r.width - 16,
-                             altura_codigo)
-        self.desenhar_barras(tela, barras, modo_figuras, maximo)
-        self.desenhar_codigo(tela, codigo, fonte_codigo, pilha)
+        remaining = r.bottom - 6 - y
+        code_height = int(remaining * code_fraction)
+        bars = pygame.Rect(r.x + 8, y, r.width - 16,
+                           remaining - code_height - 6)
+        code = pygame.Rect(r.x + 8, bars.bottom + 6, r.width - 16,
+                           code_height)
+        self.draw_bars(screen, bars, shapes_mode, maximum)
+        self.draw_code(screen, code, code_font, stack)
 
-    def desenhar_barras(self, tela, a, modo_figuras, maximo):
-        n = len(self.lista)
-        largura_item = a.width / n
+    def draw_bars(self, screen, a, shapes_mode, maximum):
+        n = len(self.items)
+        item_width = a.width / n
 
-        faixa = self.destaque.get("faixa")
-        if faixa and not self.terminou:
-            x0 = a.x + faixa[0] * largura_item
-            x1 = a.x + faixa[1] * largura_item
-            pygame.draw.rect(tela, COR_FAIXA, (x0, a.y, x1 - x0, a.height))
+        work_range = self.highlight.get("range")
+        if work_range and not self.finished:
+            x0 = a.x + work_range[0] * item_width
+            x1 = a.x + work_range[1] * item_width
+            pygame.draw.rect(screen, RANGE_COLOR, (x0, a.y, x1 - x0, a.height))
 
-        comparando = set(self.destaque.get("comparando", ()))
-        trocando = set(self.destaque.get("trocando", ()))
+        comparing = set(self.highlight.get("comparing", ()))
+        swapping = set(self.highlight.get("swapping", ()))
 
-        for idx, valor in enumerate(self.lista):
-            if idx in trocando:
-                cor = COR_TROCANDO
-            elif idx in comparando:
-                cor = COR_COMPARANDO
-            elif self.terminou or idx in self.estado["ordenados"]:
-                cor = COR_ORDENADO
+        for idx, value in enumerate(self.items):
+            if idx in swapping:
+                color = SWAPPING_COLOR
+            elif idx in comparing:
+                color = COMPARING_COLOR
+            elif self.finished or idx in self.state["sorted"]:
+                color = SORTED_COLOR
             else:
-                cor = COR_NORMAL
+                color = NORMAL_COLOR
 
-            proporcao = valor / maximo
-            x = a.x + idx * largura_item
-            if modo_figuras:
-                raio = max(2, proporcao * min(largura_item / 2 - 1,
-                                              a.height / 2))
-                cx = int(x + largura_item / 2)
-                cy = int(a.bottom - raio)
-                pygame.draw.circle(tela, cor, (cx, cy), int(raio))
+            ratio = value / maximum
+            x = a.x + idx * item_width
+            if shapes_mode:
+                radius = max(2, ratio * min(item_width / 2 - 1, a.height / 2))
+                cx = int(x + item_width / 2)
+                cy = int(a.bottom - radius)
+                pygame.draw.circle(screen, color, (cx, cy), int(radius))
             else:
-                h = proporcao * a.height
-                pygame.draw.rect(tela, cor, (x + 1, a.bottom - h,
-                                             max(1, largura_item - 2), h))
+                h = ratio * a.height
+                pygame.draw.rect(screen, color, (x + 1, a.bottom - h,
+                                                 max(1, item_width - 2), h))
 
-    def desenhar_codigo(self, tela, a, fonte, pilha):
-        pygame.draw.rect(tela, COR_CODIGO_FUNDO, a, border_radius=4)
-        tela.set_clip(a)
-        altura_linha = fonte.get_linesize()
-        atual = pilha[-1] if pilha and not self.terminou else None
-        esperando = set(pilha[:-1]) if not self.terminou else set()
+    def draw_code(self, screen, a, font, stack):
+        pygame.draw.rect(screen, CODE_BG_COLOR, a, border_radius=4)
+        screen.set_clip(a)
+        line_height = font.get_linesize()
+        current = stack[-1] if stack and not self.finished else None
+        waiting = set(stack[:-1]) if not self.finished else set()
 
-        # Rolagem automática: se não couber tudo, mantém a linha atual no meio
-        total = len(self.codigo.linhas)
-        cabem = max(1, (a.height - 6) // altura_linha)
-        inicio = 0
-        if total > cabem and atual is not None:
-            inicio = min(max(0, atual - cabem // 2), total - cabem)
+        # Auto-scroll: if it doesn't all fit, keep the current line centered
+        total = len(self.code.lines)
+        fit = max(1, (a.height - 6) // line_height)
+        first = 0
+        if total > fit and current is not None:
+            first = min(max(0, current - fit // 2), total - fit)
 
-        for i, (texto, eh_def) in enumerate(self.codigo.linhas):
-            if i < inicio:
+        for i, (text, is_def) in enumerate(self.code.lines):
+            if i < first:
                 continue
-            y = a.y + 3 + (i - inicio) * altura_linha
-            if i == atual:
-                pygame.draw.rect(tela, COR_LINHA_ATUAL,
-                                 (a.x, y, a.width, altura_linha))
-            elif i in esperando:
-                pygame.draw.rect(tela, COR_LINHA_PILHA,
-                                 (a.x, y, a.width, altura_linha))
-            prefixo = "> " if i == atual else "  "
-            cor = COR_DEF if eh_def else COR_TEXTO
-            tela.blit(fonte.render(prefixo + texto, True, cor), (a.x + 4, y))
-        tela.set_clip(None)
+            y = a.y + 3 + (i - first) * line_height
+            if i == current:
+                pygame.draw.rect(screen, CURRENT_LINE_COLOR,
+                                 (a.x, y, a.width, line_height))
+            elif i in waiting:
+                pygame.draw.rect(screen, STACK_LINE_COLOR,
+                                 (a.x, y, a.width, line_height))
+            prefix = "> " if i == current else "  "
+            color = DEF_COLOR if is_def else TEXT_COLOR
+            screen.blit(font.render(prefix + text, True, color), (a.x + 4, y))
+        screen.set_clip(None)
+
+
+def ordinal(n):
+    if 10 <= n % 100 <= 20:
+        return f"{n}th"
+    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
 
 
 # ---------------------------------------------------------------------------
-# Programa principal
+# Main program
 # ---------------------------------------------------------------------------
-def criar_paineis(qtd):
-    valores = [random.randint(1, 100) for _ in range(qtd)]
-    return [Painel(nome, iniciar, funcoes, valores)
-            for nome, iniciar, funcoes in ALGORITMOS], max(valores)
+def create_panels(count):
+    values = [random.randint(1, 100) for _ in range(count)]
+    return [Panel(name, start, functions, values)
+            for name, start, functions in ALGORITHMS], max(values)
 
 
-_cache_fontes = {}
+_font_cache = {}
 
 
-def fonte(nome, tamanho, negrito=False):
-    chave = (nome, tamanho, negrito)
-    if chave not in _cache_fontes:
-        _cache_fontes[chave] = pygame.font.SysFont(nome, tamanho, bold=negrito)
-    return _cache_fontes[chave]
+def font(name, size, bold=False):
+    key = (name, size, bold)
+    if key not in _font_cache:
+        _font_cache[key] = pygame.font.SysFont(name, size, bold=bold)
+    return _font_cache[key]
 
 
 MONO = "dejavusansmono,consolas,menlo,couriernew,monospace"
-FRAC_CODIGO = 0.66     # quanto da célula (abaixo do título) é do código
+CODE_FRACTION = 0.66   # how much of the cell (below the title) is code
 
 
-def calcular_layout(largura, altura, paineis):
-    """Divide a janela em uma grade 3x2 e escolhe um tamanho de fonte
-    para o código que caiba na célula."""
-    topo = 34
-    cel_w = (largura - 10) // COLUNAS
-    cel_h = (altura - topo - 5) // LINHAS
-    celulas = []
-    for k in range(len(paineis)):
-        col, lin = k % COLUNAS, k // COLUNAS
-        celulas.append(pygame.Rect(5 + col * cel_w + 3, topo + lin * cel_h + 3,
-                                   cel_w - 6, cel_h - 6))
+def compute_layout(width, height, panels):
+    """Splits the window into a 3x2 grid and picks a font size for the
+    code that fits in the cell."""
+    top = 34
+    cell_w = (width - 10) // COLUMNS
+    cell_h = (height - top - 5) // ROWS
+    cells = []
+    for k in range(len(panels)):
+        col, row = k % COLUMNS, k // COLUMNS
+        cells.append(pygame.Rect(5 + col * cell_w + 3, top + row * cell_h + 3,
+                                 cell_w - 6, cell_h - 6))
 
-    max_linhas = max(len(p.codigo.linhas) for p in paineis)
-    max_chars = max(len(t) for p in paineis for t, _ in p.codigo.linhas) + 2
-    tam_info = max(10, min(15, cel_w // 38))
-    tam_titulo = tam_info + 5
-    altura_codigo = (cel_h - 6 - 12 - (tam_titulo + 5) - (tam_info + 8)) * FRAC_CODIGO
-    # Maior fonte (até 15) em que a linha mais longa cabe na largura.
-    # Se o código não couber na altura, a gente aceita diminuir até 12;
-    # abaixo disso fica ilegível, então o código passa a ROLAR sozinho.
-    tam = 15
-    while tam > 8 and fonte(MONO, tam).size("M" * max_chars)[0] > cel_w - 30:
-        tam -= 1
-    while (tam > 12 and
-           fonte(MONO, tam).get_linesize() * max_linhas + 6 > altura_codigo):
-        tam -= 1
-    fontes = (fonte("arial", tam_titulo, True), fonte("arial", tam_info),
-              fonte(MONO, tam))
-    return celulas, fontes
+    max_lines = max(len(p.code.lines) for p in panels)
+    max_chars = max(len(t) for p in panels for t, _ in p.code.lines) + 2
+    info_size = max(10, min(15, cell_w // 38))
+    title_size = info_size + 5
+    code_height = (cell_h - 6 - 12 - (title_size + 5) - (info_size + 8)) * CODE_FRACTION
+    # Largest font (up to 15) where the longest line fits the width.
+    # If the code doesn't fit the height, we accept shrinking down to 12;
+    # below that it becomes unreadable, so the code scrolls on its own instead.
+    size = 15
+    while size > 8 and font(MONO, size).size("M" * max_chars)[0] > cell_w - 30:
+        size -= 1
+    while (size > 12 and
+           font(MONO, size).get_linesize() * max_lines + 6 > code_height):
+        size -= 1
+    fonts = (font("arial", title_size, True), font("arial", info_size),
+             font(MONO, size))
+    return cells, fonts
 
 
 def main():
     pygame.init()
     info = pygame.display.Info()
-    largura = min(1800, info.current_w - 40) if info.current_w > 0 else 1600
-    altura = min(1050, info.current_h - 90) if info.current_h > 0 else 950
-    tela = pygame.display.set_mode((largura, altura), pygame.RESIZABLE)
-    pygame.display.set_caption("Visualizador de algoritmos de ordenação")
-    relogio = pygame.time.Clock()
+    width = min(1800, info.current_w - 40) if info.current_w > 0 else 1600
+    height = min(1050, info.current_h - 90) if info.current_h > 0 else 950
+    screen = pygame.display.set_mode((width, height), pygame.RESIZABLE)
+    pygame.display.set_caption("Sorting algorithm visualizer")
+    clock = pygame.time.Clock()
 
-    qtd = QTD_INICIAL
-    paineis, maximo = criar_paineis(qtd)
-    vel_idx = 4                     # começa em 80 ms por passo
-    pausado = True                  # começa pausado: aperte ESPAÇO
-    modo_figuras = False
-    acumulado = 0
-    terminados = 0
+    count = INITIAL_COUNT
+    panels, maximum = create_panels(count)
+    speed_idx = 4                   # starts at 80 ms per step
+    paused = True                   # starts paused: press SPACE
+    shapes_mode = False
+    accumulated = 0
+    finished_count = 0
 
-    rodando = True
-    while rodando:
-        dt = relogio.tick(FPS)
+    running = True
+    while running:
+        dt = clock.tick(FPS)
 
-        for evento in pygame.event.get():
-            if evento.type == pygame.QUIT:
-                rodando = False
-            elif evento.type == pygame.KEYDOWN:
-                reiniciar = False
-                if evento.key == pygame.K_ESCAPE:
-                    rodando = False
-                elif evento.key == pygame.K_SPACE:
-                    pausado = not pausado
-                elif evento.key == pygame.K_UP:
-                    vel_idx = min(vel_idx + 1, len(VELOCIDADES) - 1)
-                elif evento.key == pygame.K_DOWN:
-                    vel_idx = max(vel_idx - 1, 0)
-                elif evento.key == pygame.K_RIGHT and pausado:
-                    for p in paineis:
-                        p.passo()
-                elif evento.key == pygame.K_f:
-                    modo_figuras = not modo_figuras
-                elif evento.key == pygame.K_r:
-                    reiniciar = True
-                elif evento.key in (pygame.K_PLUS, pygame.K_EQUALS,
-                                    pygame.K_KP_PLUS):
-                    qtd = min(qtd + 10, 200)
-                    reiniciar = True
-                elif evento.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
-                    qtd = max(qtd - 10, 10)
-                    reiniciar = True
-                if reiniciar:
-                    paineis, maximo = criar_paineis(qtd)
-                    pausado, terminados = True, 0
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                restart = False
+                if event.key == pygame.K_ESCAPE:
+                    running = False
+                elif event.key == pygame.K_SPACE:
+                    paused = not paused
+                elif event.key == pygame.K_UP:
+                    speed_idx = min(speed_idx + 1, len(SPEEDS) - 1)
+                elif event.key == pygame.K_DOWN:
+                    speed_idx = max(speed_idx - 1, 0)
+                elif event.key == pygame.K_RIGHT and paused:
+                    for p in panels:
+                        p.step()
+                elif event.key == pygame.K_f:
+                    shapes_mode = not shapes_mode
+                elif event.key == pygame.K_r:
+                    restart = True
+                elif event.key in (pygame.K_PLUS, pygame.K_EQUALS,
+                                   pygame.K_KP_PLUS):
+                    count = min(count + 10, 200)
+                    restart = True
+                elif event.key in (pygame.K_MINUS, pygame.K_KP_MINUS):
+                    count = max(count - 10, 10)
+                    restart = True
+                if restart:
+                    panels, maximum = create_panels(count)
+                    paused, finished_count = True, 0
 
-        # Avança TODOS os algoritmos juntos, no mesmo ritmo
-        if not pausado:
-            atraso = VELOCIDADES[vel_idx]
-            acumulado += dt
-            if atraso == 0:
-                passos = 50                      # velocidade máxima
-                acumulado = 0
+        # Advance ALL algorithms together, at the same pace
+        if not paused:
+            delay = SPEEDS[speed_idx]
+            accumulated += dt
+            if delay == 0:
+                steps = 50                       # maximum speed
+                accumulated = 0
             else:
-                passos = int(acumulado // atraso)
-                acumulado -= passos * atraso
-            for _ in range(passos):
-                for p in paineis:
-                    p.passo()
+                steps = int(accumulated // delay)
+                accumulated -= steps * delay
+            for _ in range(steps):
+                for p in panels:
+                    p.step()
         else:
-            acumulado = 0
+            accumulated = 0
 
-        # Ordem de chegada (quem termina no mesmo passo empata)
-        novos = [p for p in paineis if p.terminou and p.colocacao is None]
-        for p in novos:
-            p.colocacao = terminados + 1
-        terminados += len(novos)
+        # Finishing order (those finishing on the same step share a place)
+        newly_done = [p for p in panels if p.finished and p.place is None]
+        for p in newly_done:
+            p.place = finished_count + 1
+        finished_count += len(newly_done)
 
-        # Desenho
-        largura, altura = tela.get_size()
-        celulas, fontes = calcular_layout(largura, altura, paineis)
-        tela.fill(COR_FUNDO)
-        estado_txt = "PAUSADO (ESPAÇO inicia)" if pausado else "RODANDO"
-        topo = (f"{estado_txt}   |   Atraso: {VELOCIDADES[vel_idx]} ms/passo   |   "
-                f"{qtd} elementos   |   Setas cima/baixo: velocidade   "
-                f"Seta dir.: 1 passo   F: figuras   R: nova lista   +/-: qtd")
-        tela.blit(fontes[1].render(topo, True, COR_TEXTO), (10, 9))
-        for p, cel in zip(paineis, celulas):
-            p.desenhar(tela, cel, fontes, modo_figuras, maximo, FRAC_CODIGO)
+        # Drawing
+        width, height = screen.get_size()
+        cells, fonts = compute_layout(width, height, panels)
+        screen.fill(BG_COLOR)
+        status = "PAUSED (SPACE to start)" if paused else "RUNNING"
+        header = (f"{status}   |   Delay: {SPEEDS[speed_idx]} ms/step   |   "
+                  f"{count} elements   |   Up/Down: speed   "
+                  f"Right: 1 step   F: shapes   R: new list   +/-: count")
+        screen.blit(fonts[1].render(header, True, TEXT_COLOR), (10, 9))
+        for p, cell in zip(panels, cells):
+            p.draw(screen, cell, fonts, shapes_mode, maximum, CODE_FRACTION)
 
         pygame.display.flip()
 

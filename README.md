@@ -12,10 +12,6 @@ Below each chart you can see the **Python code that is running**, with the
 current line highlighted, so you can connect what happens to the bars with
 what happens in the code.
 
-> The visualizer's on-screen labels and the code's variable names are in Portuguese
-> (e.g. *Passos* = steps, *Comparações* = comparisons, *Trocas/escritas* = swaps/writes,
-> *Pilha* = call stack, *PRONTO!* = done).
-
 ## Algorithms
 
 | Algorithm | Idea | Complexity (average) |
@@ -68,13 +64,13 @@ algorithms move at the same pace. Whoever finishes first did the least work.
 - **The code on screen is the real code:** it is read from the file itself with the
   `inspect` module, and the highlighted line comes from where the generator is paused
   (`gi_frame.f_lineno`). If you change an algorithm, the screen shows your version.
-- The `estado[...]` lines (counters) and `yield {...}` lines (what to paint on the bars)
+- The `state[...]` lines (counters) and `yield {...}` lines (what to paint on the bars)
   exist only for the visualization and are hidden on screen.
 
 ## Practice ideas
 
 - Implement another algorithm in the same style (Shell Sort, Counting Sort, Cocktail Sort…)
-  and add it to the `ALGORITMOS` list.
+  and add it to the `ALGORITHMS` list.
 - Try already sorted or reversed lists and see how each algorithm reacts.
 - Change Quick Sort's pivot choice and compare.
 
@@ -476,7 +472,7 @@ sift_down(root):
 ### Suggested exercises with the visualizer
 1. Run it with **10 elements** at a very low speed, using the **→ key**, and follow each line of code.
 2. Increase to **100 elements** (`+` key) and see the difference between the O(n²) and the O(n log n) algorithms.
-3. Change how the list is generated in `criar_paineis` to an **already sorted** or **reversed** list and watch who gets better and who gets worse.
+3. Change how the list is generated in `create_panels` to an **already sorted** or **reversed** list and watch who gets better and who gets worse.
 4. Change Quick Sort's pivot to the **middle element** and compare again with the already sorted list.
 
 </details>

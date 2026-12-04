@@ -12,6 +12,10 @@ Embaixo de cada gráfico aparece o **código Python que está rodando**, com a
 linha atual destacada. Assim dá para relacionar o que acontece nas barras com
 o que acontece no código.
 
+> A interface do programa e os nomes no código estão em inglês. Glossário rápido:
+> *Steps* = passos, *Comparisons* = comparações, *Swaps/writes* = trocas/escritas,
+> *Stack* = pilha de chamadas, *DONE! 1st place* = pronto, 1º lugar, *PAUSED* = pausado.
+
 ## Algoritmos
 
 | Algoritmo | Ideia | Complexidade (média) |
@@ -64,13 +68,13 @@ e todos os algoritmos andam no mesmo ritmo. Quem termina primeiro fez menos trab
 - **O código mostrado é o código real:** ele é lido do próprio arquivo com o módulo
   `inspect`, e a linha destacada vem de onde o gerador está pausado
   (`gi_frame.f_lineno`). Se você alterar um algoritmo, a tela mostra a sua versão.
-- As linhas `estado[...]` (contadores) e `yield {...}` (o que pintar nas barras) só
+- As linhas `state[...]` (contadores) e `yield {...}` (o que pintar nas barras) só
   servem para a visualização e ficam escondidas na tela.
 
 ## Ideias para treinar
 
 - Implementar outro algoritmo no mesmo formato (Shell Sort, Counting Sort, Cocktail Sort…)
-  e adicioná-lo à lista `ALGORITMOS`.
+  e adicioná-lo à lista `ALGORITHMS`.
 - Testar com listas já ordenadas ou invertidas e ver como cada algoritmo reage.
 - Trocar a escolha do pivô do Quick Sort e comparar.
 
@@ -91,7 +95,7 @@ Clique em cada item para abrir a explicação: como funciona, passo a passo com 
   Importa quando você ordena coisas com mais de um campo (ex.: ordenar alunos por nota, mantendo a ordem alfabética de quem empatou).
 - **In-place (no lugar)**: ordena usando a própria lista, sem precisar de uma cópia do mesmo tamanho.
 - **Recursão**: uma função que chama a si mesma para resolver um pedaço menor do problema.
-  No visualizador, isso aparece no contador **Pilha** e nas **linhas azuis** do código.
+  No visualizador, isso aparece no contador **Stack** (pilha) e nas **linhas azuis** do código.
 
 </details>
 
@@ -243,7 +247,7 @@ para cada posição i:
 ### A ideia
 **Dividir para conquistar.**
 1. **Dividir** a lista ao meio, e cada metade ao meio de novo, até sobrarem listas de **1 elemento** (uma lista de 1 elemento já está ordenada!).
-2. **Intercalar** (merge) as listas pequenas, sempre juntando duas listas ordenadas em uma lista ordenada maior.
+2. **Intercalar** (no código, `merge`) as listas pequenas, sempre juntando duas listas ordenadas em uma lista ordenada maior.
 
 O truque é que **juntar duas listas já ordenadas é fácil**: basta comparar o primeiro de cada uma e pegar o menor.
 
@@ -289,7 +293,7 @@ merge_sort(pedaço):
 ### O que observar no visualizador
 - A **faixa clara** mostra o pedaço que está sendo trabalhado; ela fica **pequena** no começo e vai **crescendo**.
 - Aparecem pequenas "escadinhas" ordenadas que vão se juntando em escadinhas maiores.
-- O contador **Pilha** sobe e desce, e as **linhas azuis** no código mostram as chamadas de `merge_sort` esperando.
+- O contador **Stack** (pilha) sobe e desce, e as **linhas azuis** no código mostram as chamadas de `merge_sort` esperando.
 - Durante o merge você pode ver **duas barras iguais** por um instante: é só um valor sendo copiado.
 
 ### Quando usar
@@ -310,7 +314,7 @@ merge_sort(pedaço):
 ### A ideia
 Também é **dividir para conquistar**, mas de outro jeito:
 1. Escolher um elemento chamado **pivô** (aqui, o último do pedaço).
-2. **Particionar**: colocar todos os **menores que o pivô à esquerda** e os **maiores à direita**.
+2. **Particionar** (no código, `partition`): colocar todos os **menores que o pivô à esquerda** e os **maiores à direita**.
    Depois disso, **o pivô já está na posição final**!
 3. Repetir o processo (recursivamente) no lado esquerdo e no lado direito.
 
@@ -387,7 +391,7 @@ lista: [5, 3, 4, 1, 2]
 O algoritmo tem duas fases:
 1. **Montar o heap** a partir da lista bagunçada.
 2. Repetir: **trocar o topo (o maior) com o último** elemento do heap, **diminuir o heap** em 1
-   e **"afundar"** o novo topo até ele voltar para o lugar certo na árvore.
+   e **"afundar"** (no código, `sift_down`) o novo topo até ele voltar para o lugar certo na árvore.
 
 **"Afundar"** = comparar com os filhos; se algum filho for maior, trocar com o maior filho e continuar descendo.
 
@@ -472,7 +476,7 @@ afundar(raiz):
 ### Exercícios sugeridos com o visualizador
 1. Rode com **10 elementos** e a velocidade bem baixa, usando a **seta →**, e acompanhe cada linha do código.
 2. Aumente para **100 elementos** (tecla `+`) e veja a diferença entre os O(n²) e os O(n log n).
-3. Mude a geração da lista em `criar_paineis` para uma lista **já ordenada** ou **invertida** e observe quem melhora e quem piora.
+3. Mude a geração da lista em `create_panels` para uma lista **já ordenada** ou **invertida** e observe quem melhora e quem piora.
 4. Mude o pivô do Quick Sort para o **elemento do meio** e compare de novo com a lista já ordenada.
 
 </details>
