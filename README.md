@@ -1,5 +1,7 @@
 # Estudo de Algoritmos de Ordenação
 
+**📖 [Guia didático: como cada algoritmo funciona e quando usar →](ALGORITMOS.md)**
+
 Projeto **para estudo e comparação** de algoritmos de ordenação em Python.
 Seis algoritmos ordenam a **mesma lista aleatória ao mesmo tempo**, lado a lado,
 e a velocidade pode ser reduzida para acompanhar cada passo.
